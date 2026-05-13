@@ -1,7 +1,9 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status, permissions
+from rest_framework import status, permissions, viewsets
 from .serializers import SignupSerializer, UserSerializer
+from .models import User
+from orders.views import IsSuperAdmin
 
 class SignupView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -17,3 +19,14 @@ class MeView(APIView):
     def get(self, request):
         serializer = UserSerializer(request.user)
         return Response(serializer.data)
+
+class AdminCustomerViewSet(viewsets.ReadOnlyModelViewSet):
+    permission_classes = [IsSuperAdmin]
+    queryset = User.objects.filter(role='customer')
+    serializer_class = UserSerializer
+
+class AdminRoleViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsSuperAdmin]
+    queryset = User.objects.filter(role='super_admin')
+    serializer_class = UserSerializer
+    # This can be expanded to manage sub-admins as per docs
