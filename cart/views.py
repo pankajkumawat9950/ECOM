@@ -14,8 +14,12 @@ class CartViewSet(viewsets.ModelViewSet):
         return CartItem.objects.filter(user=self.request.user)
 
     def perform_create(self, serializer):
-        product_id = self.request.data.get('product_id')
-        product = Product.objects.get(id=product_id)
+        product_id = serializer.validated_data.get('product_id')
+        try:
+            product = Product.objects.get(id=product_id)
+        except Product.DoesNotExist:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'product_id': 'Product does not exist'})
         serializer.save(user=self.request.user, product=product)
 
     def list(self, request):

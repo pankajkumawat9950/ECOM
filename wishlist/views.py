@@ -12,6 +12,15 @@ class WishlistViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return WishlistItem.objects.filter(user=self.request.user)
 
+    def perform_create(self, serializer):
+        product_id = serializer.validated_data.get('product_id')
+        try:
+            product = Product.objects.get(id=product_id)
+        except Product.DoesNotExist:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'product_id': 'Product does not exist'})
+        serializer.save(user=self.request.user, product=product)
+
     @action(detail=False, methods=['post'], url_path='toggle/(?P<product_id>[^/.]+)')
     def toggle(self, request, product_id=None):
         wishlist_item = WishlistItem.objects.filter(user=request.user, product_id=product_id).first()

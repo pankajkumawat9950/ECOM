@@ -4,7 +4,8 @@ from .models import Product
 import json
 
 class ProductFilter(filters.FilterSet):
-    category = filters.CharFilter(field_name="category__name")
+    category = filters.UUIDFilter(field_name="category__id")
+    categoryName = filters.CharFilter(field_name="category__name")
     q = filters.CharFilter(method='filter_search')
     minPrice = filters.NumberFilter(field_name="price", lookup_expr='gte')
     maxPrice = filters.NumberFilter(field_name="price", lookup_expr='lte')
@@ -13,7 +14,7 @@ class ProductFilter(filters.FilterSet):
     
     class Meta:
         model = Product
-        fields = ['category', 'minPrice', 'maxPrice', 'colors', 'materials']
+        fields = ['category', 'categoryName', 'minPrice', 'maxPrice', 'colors', 'materials']
 
     def filter_search(self, queryset, name, value):
         return queryset.filter(
